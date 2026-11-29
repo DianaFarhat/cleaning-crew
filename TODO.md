@@ -3,11 +3,14 @@
 ## 🔨 Now: PR #53 review fixes (one PR per fix)
 
 ### 1. Refactor: parse helpers (branch `refactor/parse-helpers`)
-[x] parseParams + parseBody helpers
-[x] all 3 /users route files refactored
-[ ] npx prettier --write src/repositories/user-repository.ts   → own commit
-[ ] npm run build passes
-[ ] PR → master
+- [x] `parseParams` + `parseBody` in `src/util/parse.ts`
+- [x] Shared `userIdParamsSchema` in `types/user.ts`
+- [x] All 3 `/users` route files use the helpers (unused imports removed)
+- [x] Format `user-repository.ts`
+- [x] `npx tsc --noEmit --ignoreDeprecations 5.0`: only the pre-existing login error
+- [ ] Postman: every 400 body is the same as before (bad uuid, broken JSON, bad fields)
+- [ ] PR → `master`
+
 
 ### 2. Auth (must-fix)
 - [ ] PATCH `/users/{userId}`: caller must be this user (403 otherwise)
@@ -51,6 +54,8 @@
 - [ ] Delete old `services/user-service.ts`
 - [ ] Later: rename `authentication-service.ts` to an action name
 - [ ] Later (optional): move `register-owner.ts` to `services/auth/`
+- [ ] Fix build (own PR): `auth/login/route.ts` imports `UserService`, but `validate-user.ts` now exports `validateUser`
+- [ ] Convert `CleanerCreationService` class to a plain `createCleaner` function (2026-11-07 decision: plain functions)
 
 ## ⏭️ Next endpoints
 - [ ] `GET /users` with pagination (slow down and learn pagination properly)
