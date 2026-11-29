@@ -13,3 +13,25 @@ export async function parseParams<T extends z.ZodType>(
   }
   return result.data;
 }
+
+
+export async function parseBody<T extends z.ZodType>(
+  req: Request,
+  schema: T
+): Promise<z.infer<T>> {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    throw new BadRequestException("Request body must be valid JSON");
+  }
+
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    throw new BadRequestException("Validation failed", z.flattenError(result.error));
+  }
+
+  return result.data;
+}
+
+
