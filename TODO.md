@@ -6,8 +6,10 @@
 - [x] `parseParams` + shared `userIdParamsSchema` in `types/user.ts`
 - [x] `parseParams` in `/users/{userId}` (GET, PATCH) and `/users/{userId}/status`
 - [x] `parseBody` helper
-- [ ] `parseBody` in PATCH `/users/{userId}`, PATCH `/users/{userId}/status`, POST `/users`
-- [ ] Remove unused `z` / `BadRequestException` imports from those routes
+- [x] `parseBody` in PATCH `/users/{userId}`
+- [x] `parseBody` in PATCH `/users/{userId}/status`
+- [ ] `parseBody` in POST `/users`
+- [ ] Remove unused `z` / `BadRequestException` imports (done in `[userId]` and `status`; POST left)
 - [ ] Format `user-repository.ts` (`npx prettier --write`)
 - [ ] Postman: every 400 body is the same as before (bad uuid, broken JSON, bad fields)
 - [ ] PR → `master`
