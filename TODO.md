@@ -3,16 +3,11 @@
 ## 🔨 Now: PR #53 review fixes (one PR per fix)
 
 ### 1. Refactor: parse helpers (branch `refactor/parse-helpers`)
-- [x] `parseParams` + shared `userIdParamsSchema` in `types/user.ts`
-- [x] `parseParams` in `/users/{userId}` (GET, PATCH) and `/users/{userId}/status`
-- [x] `parseBody` helper
-- [x] `parseBody` in PATCH `/users/{userId}`
-- [x] `parseBody` in PATCH `/users/{userId}/status`
-- [ ] `parseBody` in POST `/users`
-- [ ] Remove unused `z` / `BadRequestException` imports (done in `[userId]` and `status`; POST left)
-- [ ] Format `user-repository.ts` (`npx prettier --write`)
-- [ ] Postman: every 400 body is the same as before (bad uuid, broken JSON, bad fields)
-- [ ] PR → `master`
+[x] parseParams + parseBody helpers
+[x] all 3 /users route files refactored
+[ ] npx prettier --write src/repositories/user-repository.ts   → own commit
+[ ] npm run build passes
+[ ] PR → master
 
 ### 2. Auth (must-fix)
 - [ ] PATCH `/users/{userId}`: caller must be this user (403 otherwise)
