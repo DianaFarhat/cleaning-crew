@@ -25,6 +25,11 @@ export const userSchema = z.object({
   updatedAt: z.date(),
 });
 
+// ── Route params ──
+
+// non-UUID ids → 400 instead of a Prisma 500
+export const userIdParamsSchema = userSchema.pick({ userId: true });
+
 // ── Owner registration input ──
 
 export const registerOwnerInputSchema = z.object({
