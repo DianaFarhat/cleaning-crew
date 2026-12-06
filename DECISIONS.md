@@ -230,6 +230,13 @@
 ## 2026-11-07 · Swagger v1.10.0 matches the code
 - Max lengths (username 100, email 254, profileImage URL 2048), UUID `userId` → 400, status endpoint non-cleaner → 404, archived users → 404, empty profile PATCH → 200.
 
+## 2026-11-29 · Shared request parsing helpers: `parseParams` + `parseBody`
+- `src/util/parse.ts`: `parseParams(ctx, schema, message?)` validates URL params; `parseBody(req, schema)` reads JSON + validates.
+- They **throw** the standard 400 (`BadRequestException`) instead of returning `{ success, error }`; `withErrorHandler` turns it into the response.
+- Same messages and body as before: `"Request body must be valid JSON"`, `"Validation failed"` + `z.flattenError`, `"Invalid userId"` (passed by the route).
+- Shared `userIdParamsSchema = userSchema.pick({ userId: true })` in `types/user.ts`, so the userId rule lives in one place.
+- Replaces the 2026-10-26 "No shared `parseBody` helper" entry. Auth routes switch over when auth is rewired.
+- Why: every route repeated the same 3 blocks; one place to change, one 400 shape everywhere, and shorter routes before adding auth.
 ---
 
 ## ❓ Open questions (decide, then move up as a decision)

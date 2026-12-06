@@ -1,30 +1,58 @@
 # TODO
 
-## 🔨 Now: finish PATCH /users/{userId}/status
-- [x] Add `archivedAt` to User + migration
-- [x] Service `services/user/change-cleaner-status.ts` (plain function, 404 rules, returns safe user)
-- [x] Route `api/users/[userId]/status/route.ts` (UUID check, body validation)
-- [x] Export `RouteContext` from `withErrorHandler.ts`
-- [x] Works in Postman (200)
-- [ ] `user-repository`: `findCredentialsByEmail` selects `archivedAt` (otherwise archived users can log in)
+## 🔨 Now: PR #53 review fixes (one PR per fix)
+
+### 1. Refactor: parse helpers (branch `refactor/parse-helpers`)
+- [x] `parseParams` + `parseBody` in `src/util/parse.ts`
+- [x] Shared `userIdParamsSchema` in `types/user.ts` (own input schema: `z.object({ userId: z.uuid() })`)
+- [x] All 3 `/users` route files use the helpers (unused imports removed)
+- [x] Format `user-repository.ts`
+- [x] `npx tsc --noEmit --ignoreDeprecations 5.0`: only the pre-existing login error
+- [x] Postman parity check: 28 cases, master vs branch (collection `cleaning-crew parity check (users)`), only diff: `emailVerifiedAt` timestamp
+- [x] PR → `master`
+- [ ] Merge (login build is pre-existing on master, fixed next in 1b)
+
+### 1b. Fix build (branch `fix/login-build`)
+- [ ] `auth/login/route.ts`: import `validateUser` instead of `UserService`
+- [ ] Fix tsconfig `"ignoreDeprecations"` mismatch
+- [ ] `npm run build` passes
+
+### 2. Auth (must-fix)
+- [ ] PATCH `/users/{userId}`: caller must be this user (403 otherwise)
+- [ ] PATCH `/users/{userId}/status`: admin only
+- [ ] Use existing `middleware/auth.ts`
+
+### 3. Prisma errors in `withErrorHandler`
+- [ ] P2025 → 404
+- [ ] P2002 → 409
+
+### 4. Tests
+- [ ] Pick Jest or Vitest
+- [ ] First tests: `parseParams` / `parseBody` (valid input, invalid JSON, failing schema, custom message)
+- [ ] Turn the Postman parity collection cases into automated tests
+
+### Rules for future PRs
+- [ ] Folder/structure refactors go in their own PR
+- [ ] When rewiring auth: switch `/auth/register` and `/auth/login` to `parseBody`
+      (only if their 400 messages match; keep login's error vague)
+
+## 🧩 Leftovers from user-apis (merged in #53)
+- [ ] `user-repository`: `findCredentialsByEmail` selects `archivedAt` (code already selects it: check `validateUser` rejects archived users, then tick)
 - [ ] `change-cleaner-status`: use Prisma `CleanerStatus` enum instead of `"active" | "inactive"`
 - [ ] Remove `// CHECK` comment in `change-cleaner-status.ts`
-- [ ] Format `user-repository.ts` (Shift+Alt+F)
 - [ ] (Optional) `Promise<SafeUser>` return type on `changeCleanerStatus` (readability only)
-- [ ] Remaining Postman cases: repeat request (200), random UUID (404), `abc` (400), owner id (404), bad status (400), broken JSON (400)
-- [x] Swagger v1.10.0: body `cleanerStatus`, 200 + user, 404 for non-cleaners
+- [ ] Check: does `update-user-profile.ts` reuse the repository's `updateUser`?
 
-## 🔨 Now: GET /users/{userId}
-- [x] Route `api/users/[userId]/route.ts`
-- [x] Service `services/user/get-user.ts` (missing or archived → 404)
-- [ ] Postman: real id (200, no `passwordHash`), random UUID (404), `abc` (400), archived id (404)
-- [x] Swagger v1.10.0: 404 for archived, 400 for non-UUID
-- [ ] Update `TODO(auth)` comment: admin → any user; others → own userId, or a cleaner assigned to one of their sessions (owner); 403 otherwise
+### Postman cases
+- [x] Covered by the parity collection (28 cases): real id, random UUID (404), `abc` (400), broken JSON, `{}`, `{ "role": "admin" }`, 101-char username, bad phone, non-URL image, bad/missing status
+- [ ] Still to run: archived user on GET and PATCH `/users/{userId}` (404)
+- [ ] Still to run: PATCH `/users/{userId}/status` with an owner id (404) and the same status twice (200)
 
-## 📦 Before committing
+## 📦 Before every PR
 - [ ] `npm run build` passes
 - [ ] `git status`: nothing from `src/app/generated/` is staged
-- [ ] Commit (code + DECISIONS.md + TODO.md)
+- [ ] DECISIONS.md + TODO.md updated
+- [ ] Branch is based on an up-to-date `master` (`git pull` first)
 
 ## 🧹 Cleanup from the services refactor
 - [ ] Use the same bcrypt cost for the dummy hash as for real passwords (`validate-user.ts`)
@@ -32,16 +60,7 @@
 - [ ] Delete old `services/user-service.ts`
 - [ ] Later: rename `authentication-service.ts` to an action name
 - [ ] Later (optional): move `register-owner.ts` to `services/auth/`
-
-## 🔨 Now: PATCH /users/{userId} (edit own profile)
-- [x] Shared `usernameInputSchema` (1–100), email max 254, used everywhere
-- [x] `updateUserProfileInputSchema` + `UpdateUserProfileInput` type
-- [x] Swagger checked: unknown keys (`role`) silently dropped (Zod default, no `.strict()`); empty body `{}` → 200 unchanged
-- [x] Swagger v1.10.0 updated for this endpoint
-- [ ] Repository: reuse `updateUser`
-- [ ] Service `services/user/update-user-profile.ts` (missing/archived → 404; empty input → return the user unchanged, no DB write)
-- [ ] PATCH in `api/users/[userId]/route.ts` with `// TODO(auth): caller must be this user (403 otherwise)`
-- [ ] Postman: each field alone (200), `{}` (200 unchanged), `{ "role": "admin" }` (200, role unchanged), 101-char username (400), bad phone (400), non-URL image (400), archived/missing user (404)
+- [ ] Convert `CleanerCreationService` class to a plain `createCleaner` function (2026-11-07 decision: plain functions)
 
 ## ⏭️ Next endpoints
 - [ ] `GET /users` with pagination (slow down and learn pagination properly)
@@ -57,5 +76,4 @@
 - [ ] Email infrastructure (search `TODO(email-infra)`), remove dev temp-password log
 - [ ] Cleaner invite link replaces the temp password
 - [ ] Separate Railway DBs (prod vs dev) + seed lock (`ALLOW_DB_WIPE`)
-- [ ] Fix tsconfig `"ignoreDeprecations": "6.0"` mismatch
 - [ ] Cascade: TaskImage → CleaningSessionTask
