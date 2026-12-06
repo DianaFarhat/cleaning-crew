@@ -10,7 +10,7 @@
 - [x] `npx tsc --noEmit --ignoreDeprecations 5.0`: only the pre-existing login error
 - [x] Postman parity check: 28 cases, master vs branch (collection `cleaning-crew parity check (users)`), only diff: `emailVerifiedAt` timestamp
 - [x] PR → `master`
-- [ ] Merge after review
+- [ ] Merge (login build is pre-existing on master, fixed next in 1b)
 
 ### 1b. Fix build (branch `fix/login-build`)
 - [ ] `auth/login/route.ts`: import `validateUser` instead of `UserService`
@@ -28,7 +28,8 @@
 
 ### 4. Tests
 - [ ] Pick Jest or Vitest
-- [ ] Turn the Postman cases below into automated tests
+- [ ] First tests: `parseParams` / `parseBody` (valid input, invalid JSON, failing schema, custom message)
+- [ ] Turn the Postman parity collection cases into automated tests
 
 ### Rules for future PRs
 - [ ] Folder/structure refactors go in their own PR
@@ -42,10 +43,10 @@
 - [ ] (Optional) `Promise<SafeUser>` return type on `changeCleanerStatus` (readability only)
 - [ ] Check: does `update-user-profile.ts` reuse the repository's `updateUser`?
 
-### Postman cases still to run
-- [ ] GET `/users/{userId}`: real id (200, no `passwordHash`), random UUID (404), `abc` (400), archived id (404)
-- [ ] PATCH `/users/{userId}`: each field alone (200), `{}` (200 unchanged), `{ "role": "admin" }` (200, role unchanged), 101-char username (400), bad phone (400), non-URL image (400), archived/missing user (404)
-- [ ] PATCH `/users/{userId}/status`: repeat request (200), random UUID (404), `abc` (400), owner id (404), bad status (400), broken JSON (400)
+### Postman cases
+- [x] Covered by the parity collection (28 cases): real id, random UUID (404), `abc` (400), broken JSON, `{}`, `{ "role": "admin" }`, 101-char username, bad phone, non-URL image, bad/missing status
+- [ ] Still to run: archived user on GET and PATCH `/users/{userId}` (404)
+- [ ] Still to run: PATCH `/users/{userId}/status` with an owner id (404) and the same status twice (200)
 
 ## 📦 Before every PR
 - [ ] `npm run build` passes
