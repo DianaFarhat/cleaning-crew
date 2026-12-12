@@ -22,8 +22,17 @@
 - [ ] Merge
 
 ### 1c. Security: upgrade Next.js (branch `chore/upgrade-next`)
-- [ ] Next.js 16.4.2 → 16.5.1 (known security vulnerability, flagged by `next build`)
-- [ ] `npm run build` passes + rerun both Postman collections
+- [x] Next.js 16.4.2 → 16.5.1 (known security vulnerability, flagged by `next build`)
+- [x] `eslint-config-next` 16.4.2 → 16.5.1 (matches Next)
+- [x] `npm run build` passes (Next.js 16.5.1)
+- [ ] Rerun both Postman collections (users parity check + login smoke test)
+- [ ] PR → `master`
+- [ ] Merge
+- [ ] After merging: run `npm audit` and check the remaining vulnerabilities (13 after the upgrade, 1 critical). No `--force`
+
+### 1d. Fix missing dependency (pushed straight to `master`)
+- [x] `npm install libphonenumber-js` (used in `lib/validation/phone.ts`, never saved in package.json; only worked because it was left over in `node_modules`)
+- [x] `npm run build` passes on a fresh install
 
 ### 2. Auth (must-fix)
 - [ ] PATCH `/users/{userId}`: caller must be this user (403 otherwise)
