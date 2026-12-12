@@ -12,14 +12,16 @@
 - [x] PR → `master`
 - [x] Merge (#54)
 
-### 1b. Fix build (branch `fix/login-build`)
+### 1b. Fix build (branch `fix/login-build`) ✅ merged (#55)
 - [x] `auth/login/route.ts`: import `validateUser` instead of `UserService`
 - [x] `auth/login/route.ts`: remove dead try/catch (`validateUser` throws `InvalidCredentialsException` → `withErrorHandler`) and unused imports (`UserRepository`, `authenticate`)
 - [x] Fix tsconfig `"ignoreDeprecations"` mismatch: `"6.0"` → `"5.0"` (installed TypeScript is 5.9.3)
 - [x] `npm run build` passes
 - [x] Postman login smoke test 8/8 (collection `Login smoke test (fix/login-build)`): correct login 200 + cookie, wrong password and unknown email both 401 with identical bodies, missing field 400
-- [ ] PR → `master`
-- [ ] Merge
+- [x] PR → `master`
+- [x] Review fix: remove leftover `// ← check the folder` comment on the `validateUser` import
+- [x] Review fix: DECISIONS.md note, `ignoreDeprecations` "5.0" must change when upgrading to TypeScript 6
+- [x] Merge (#55)
 
 ### 1c. Security: upgrade Next.js (branch `chore/upgrade-next`)
 - [x] Next.js 16.4.2 → 16.5.1 (known security vulnerability, flagged by `next build`)
@@ -86,6 +88,7 @@
 ## 🧰 Repo housekeeping
 - [ ] (Optional) `chore/remove-ai-skills`: untrack `.claude/skills/` and `.windsurf/` (tool-made links into `.agents/skills/`, they break when the project folder moves) and add them + `.agents/` to `.gitignore`
 - [ ] Delete stray `C:\Users\ccss\package-lock.json` (outside the repo, triggers a Next.js warning on build)
+- [ ] When upgrading to TypeScript 6: set tsconfig `"ignoreDeprecations"` back to `"6.0"` (see DECISIONS.md), or the build breaks
 
 ## ⏭️ Next endpoints
 - [ ] `GET /users` with pagination (slow down and learn pagination properly)

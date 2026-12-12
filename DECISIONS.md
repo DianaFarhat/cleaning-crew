@@ -238,6 +238,12 @@
 - Replaces the 2026-10-26 "No shared `parseBody` helper" entry. Auth routes switch over when auth is rewired.
 - Why: every route repeated the same 3 blocks; one place to change, one 400 shape everywhere, and shorter routes before adding auth.
 
+## 2026-12-12 · tsconfig `ignoreDeprecations` follows the installed TypeScript
+- `"ignoreDeprecations": "5.0"` in `tsconfig.json`, because the installed TypeScript is 5.9.x (`npx tsc -v`).
+- The value must match the TypeScript major version. `"6.0"` on TypeScript 5 broke `npm run build` (fixed in `fix/login-build`).
+- When upgrading to TypeScript 6: change it back to `"6.0"` in the same PR, or the build breaks again.
+- Why: TypeScript rejects an `ignoreDeprecations` value for a version it isn't.
+
 ## 2026-12-12 · No `npm audit fix --force`
 - Run `npm audit fix` (safe updates only); never `--force`.
 - The 3 remaining high alerts come from `effect` inside the Prisma CLI. `--force` would downgrade Prisma to 6.12 (breaking).
