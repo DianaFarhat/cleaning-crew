@@ -237,6 +237,12 @@
 - Shared `userIdParamsSchema = userSchema.pick({ userId: true })` in `types/user.ts`, so the userId rule lives in one place.
 - Replaces the 2026-10-26 "No shared `parseBody` helper" entry. Auth routes switch over when auth is rewired.
 - Why: every route repeated the same 3 blocks; one place to change, one 400 shape everywhere, and shorter routes before adding auth.
+
+## 2026-12-12 · No `npm audit fix --force`
+- Run `npm audit fix` (safe updates only); never `--force`.
+- The 3 remaining high alerts come from `effect` inside the Prisma CLI. `--force` would downgrade Prisma to 6.12 (breaking).
+- Accepted for now: it affects the Prisma command-line tool, not the running API. Recheck after each Prisma upgrade.
+- Why: `--force` installs breaking versions without asking; dependency upgrades should be chosen on purpose and tested.
 ---
 
 ## ❓ Open questions (decide, then move up as a decision)

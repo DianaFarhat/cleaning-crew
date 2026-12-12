@@ -27,7 +27,8 @@
 - [x] `npm run build` passes (Next.js 16.5.1)
 - [x] Rerun both Postman collections (users parity check + login smoke test)
 - [x] Merged straight to `master` (no PR)
-- [ ] After merging: run `npm audit` and check the remaining vulnerabilities (13 after the upgrade, 1 critical). No `--force`
+- [x] `npm audit fix` (no `--force`): 13 → 3 vulnerabilities (fixed cross-spawn, zod, fast-uri, minimatch); build passes
+- [ ] Remaining 3 high (`effect` via Prisma CLI): wait for a Prisma release that fixes it, then rerun `npm audit`
 
 ### 1d. Fix missing dependency (pushed straight to `master`)
 - [x] `npm install libphonenumber-js` (used in `lib/validation/phone.ts`, never saved in package.json; only worked because it was left over in `node_modules`)
