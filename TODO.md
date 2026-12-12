@@ -25,9 +25,8 @@
 - [x] Next.js 16.4.2 → 16.5.1 (known security vulnerability, flagged by `next build`)
 - [x] `eslint-config-next` 16.4.2 → 16.5.1 (matches Next)
 - [x] `npm run build` passes (Next.js 16.5.1)
-- [ ] Rerun both Postman collections (users parity check + login smoke test)
-- [ ] PR → `master`
-- [ ] Merge
+- [x] Rerun both Postman collections (users parity check + login smoke test)
+- [x] Merged straight to `master` (no PR)
 - [ ] After merging: run `npm audit` and check the remaining vulnerabilities (13 after the upgrade, 1 critical). No `--force`
 
 ### 1d. Fix missing dependency (pushed straight to `master`)
