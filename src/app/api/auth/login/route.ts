@@ -1,7 +1,7 @@
 // app/api/auth/login/route.ts
 import { NextResponse } from 'next/server';
 import { authService } from '@/services/auth/authentication-service';
-import { validateUser } from '@/services/auth/validate-user';   // ← check the folder
+import { validateUser } from '@/services/auth/validate-user';   
 import { withErrorHandler } from '@/util/withErrorHandler';
 import { BadRequestException } from '@/util/exceptions/http/BadRequestException';
 

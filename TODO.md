@@ -18,7 +18,8 @@
 - [x] Fix tsconfig `"ignoreDeprecations"` mismatch: `"6.0"` → `"5.0"` (installed TypeScript is 5.9.3)
 - [x] `npm run build` passes
 - [x] Postman login smoke test 8/8 (collection `Login smoke test (fix/login-build)`): correct login 200 + cookie, wrong password and unknown email both 401 with identical bodies, missing field 400
-- [ ] PR → `master`
+- [x] PR → `master`
+- [x] Review fix: remove leftover `// ← check the folder` comment on the `validateUser` import
 - [ ] Merge
 
 ### 1c. Security: upgrade Next.js (branch `chore/upgrade-next`)
