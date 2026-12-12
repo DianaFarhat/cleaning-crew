@@ -16,6 +16,7 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "jsonwebtoken": "^9.0.3",
+    "libphonenumber-js": "^1.13.18",
     "next": "^16.4.2",
     "pg": "^8.23.0",
     "react": "19.2.8",
