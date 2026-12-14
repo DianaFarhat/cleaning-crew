@@ -1,6 +1,64 @@
 # TODO
 
-## 🔨 Now: PR #53 review fixes (one PR per fix)
+## 🔨 Now: auth (branch `feat/auth-checks`)
+
+### 2. Authenticate + authorize the 2 PATCH routes
+Scope: PATCH `/users/{userId}` (self only) and PATCH `/users/{userId}/status` (admin only). Other `TODO(auth)` endpoints get their own branches.
+
+Setup
+- [x] Old local branches `fix/login-build` + `feat/auth-checks` deleted; fresh `feat/auth-checks` from `master`
+- [x] Removed unused `src/proxy.ts` (empty pass-through), pushed straight to `master`
+- [x] Read the existing auth code: login, logout, `authentication-service.ts`, `middleware/auth.ts` (written, unused), `middleware/authorize.ts` (empty)
+
+Decisions (see DECISIONS.md)
+- [x] Auth checks run in the route handlers, not proxy/middleware
+- [x] Tokens travel in httpOnly cookies, refresh is automatic (Swagger v1.11.0)
+- [x] Every protected request loads the user from the DB (JWT holds only `userId`)
+- [x] `mustChangePassword` is for cleaners only (Swagger v1.11.0)
+- [ ] How `authenticate` hands the user to the route (proposed: `(req, ctx, user)` with `AuthUser = { userId, role }`)
+
+Build
+- [ ] `authenticate`: pass `ctx` through to the route; `withErrorHandler` stays the outer wrapper (so 401s become JSON)
+- [ ] `UserRepository.findAuthInfoById(userId)` → selects only `{ userId, role, archivedAt }`
+- [ ] `authenticate`: user not found or archived → 401
+- [ ] `ForbiddenException` (403) in `util/exceptions/http/`
+- [ ] `middleware/authorize.ts`: `requireSelf(user, userId)` and `requireAdmin(user)` → 403
+- [ ] Wire PATCH `/users/{userId}` → `requireSelf`
+- [ ] Wire PATCH `/users/{userId}/status` → `requireAdmin`
+- [ ] `types/token.ts`: delete `AuthRequest` once nothing uses it
+- [ ] `npm run build` passes
+
+Test (Postman)
+- [ ] No cookie → 401
+- [ ] Logged in as another user → 403 on PATCH `/users/{userId}`
+- [ ] Logged in as the same user → 200
+- [ ] Cleaner/owner on PATCH `/status` → 403; admin → 200
+- [ ] Archived user's old cookie → 401
+- [ ] Rerun the users parity collection + login smoke test (nothing else changed)
+
+Wrap up
+- [ ] DECISIONS.md + TODO.md updated
+- [ ] PR → `master`
+
+## 🔐 Auth follow-ups (separate PRs, after this branch)
+Contract alignment (Swagger v1.11.0)
+- [ ] Login returns `{ mustChangePassword, user }` (currently `{ message }`)
+- [ ] Same PR: `mustChangePassword = role === "cleaner" && passwordChangedAt === null`
+- [ ] Login 403: email not verified, or cleaner inactive (`findCredentialsByEmail` will need `role`, `cleanerStatus`, `emailVerified`)
+- [ ] `GET /auth/me` → `{ mustChangePassword, user }`: add to the contract + build it (the frontend needs it after a page refresh; httpOnly cookies can't be read by JS)
+- [ ] Logout returns 204 (currently 200 + message), and uses the shared `authService` instead of `new AuthenticationService()`
+- [ ] Contract vs `userSchema`: `emailVerifiedAt` is returned but not in the contract's `User` (add it to the contract or drop it)
+
+Security
+- [ ] Cookies: set `sameSite` explicitly (CSRF protection)
+- [ ] `refreshToken`: its own secret, so it can't be used as an access token
+- [ ] Later: `passwordChangedAt` invalidates tokens issued before it
+
+Small cleanups
+- [ ] `validate-user.ts`: `"archivedAt" in creds &&` is redundant (always selected), use `creds.archivedAt`
+- [ ] `validate-user.ts`: header comment says `services/user/`, file is in `services/auth/`
+
+## ✅ Done: PR #53 review fixes (one PR per fix)
 
 ### 1. Refactor: parse helpers (branch `refactor/parse-helpers`) ✅ merged (#54)
 - [x] `parseParams` + `parseBody` in `src/util/parse.ts`
@@ -36,10 +94,7 @@
 - [x] `npm install libphonenumber-js` (used in `lib/validation/phone.ts`, never saved in package.json; only worked because it was left over in `node_modules`)
 - [x] `npm run build` passes on a fresh install
 
-### 2. Auth (must-fix)
-- [ ] PATCH `/users/{userId}`: caller must be this user (403 otherwise)
-- [ ] PATCH `/users/{userId}/status`: admin only
-- [ ] Use existing `middleware/auth.ts`
+## 🔜 After auth
 
 ### 3. Prisma errors in `withErrorHandler`
 - [ ] P2025 → 404
@@ -95,7 +150,6 @@
 - [ ] Availability slots (4 endpoints under `/users/{userId}/availability-slots`)
 - [ ] Add "delete my account" (soft delete with `archivedAt`) to Swagger
 - [ ] Soft delete / reactivation flow uses `archivedAt` (register 409, forgot + reset password)
-- [ ] Inactive cleaners can't log in (403): `findCredentialsByEmail` will need `role` + `cleanerStatus`
 - [ ] Later, after sessions exist: `cleaner-dashboard`, `earnings-summary`
 
 ## 🚀 Before launch (must be done before real users)

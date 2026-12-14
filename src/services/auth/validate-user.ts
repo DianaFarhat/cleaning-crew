@@ -26,3 +26,5 @@ export async function validateUser(email: string, password: string): Promise<str
 
   return creds.userId;
 }
+
+

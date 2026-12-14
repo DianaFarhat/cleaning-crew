@@ -235,8 +235,14 @@
 - They **throw** the standard 400 (`BadRequestException`) instead of returning `{ success, error }`; `withErrorHandler` turns it into the response.
 - Same messages and body as before: `"Request body must be valid JSON"`, `"Validation failed"` + `z.flattenError`, `"Invalid userId"` (passed by the route).
 - Shared `userIdParamsSchema = userSchema.pick({ userId: true })` in `types/user.ts`, so the userId rule lives in one place.
+  - ⚠️ **Outdated:** `userIdParamsSchema` is now its own input schema, not picked from `userSchema`. See [2026-12-01 · userIdParamsSchema is its own input schema](#2026-12-01--useridparamsschema-is-its-own-input-schema).
 - Replaces the 2026-10-26 "No shared `parseBody` helper" entry. Auth routes switch over when auth is rewired.
 - Why: every route repeated the same 3 blocks; one place to change, one 400 shape everywhere, and shorter routes before adding auth.
+
+## 2026-12-01 · userIdParamsSchema is its own input schema
+- `userIdParamsSchema = z.object({ userId: z.uuid() })` in `types/user.ts`, written directly instead of `userSchema.pick({ userId: true })`.
+- Replaces the `userSchema.pick` line in the 2026-11-29 parse helpers entry.
+- Why: `userSchema` is output only ("validate data coming IN, not going OUT"). If its `userId` were ever loosened, URL validation would silently loosen too, and a bad id would reach Prisma as a 500 instead of a 400.
 
 ## 2026-12-12 · tsconfig `ignoreDeprecations` follows the installed TypeScript
 - `"ignoreDeprecations": "5.0"` in `tsconfig.json`, because the installed TypeScript is 5.9.x (`npx tsc -v`).
@@ -249,11 +255,33 @@
 - The 3 remaining high alerts come from `effect` inside the Prisma CLI. `--force` would downgrade Prisma to 6.12 (breaking).
 - Accepted for now: it affects the Prisma command-line tool, not the running API. Recheck after each Prisma upgrade.
 - Why: `--force` installs breaking versions without asking; dependency upgrades should be chosen on purpose and tested.
+
+## 2026-12-13 · Auth checks run in the route handlers, not in proxy/middleware
+- Each protected route is wrapped (`withErrorHandler(authenticate(...))`); `src/proxy.ts` (an empty pass-through) was deleted.
+- Why: Next.js advises against relying on proxy/middleware alone for auth (a 2025 bug let requests skip it entirely); a check inside the route is visible and can't be bypassed.
+
+## 2026-12-14 · Auth tokens travel in httpOnly cookies
+- `POST /auth/login` sets `token` (1 hour) and `refreshToken` (7 days) as httpOnly cookies. Tokens are never in the JSON body or an `Authorization: Bearer` header.
+- Refresh is automatic: when `token` is missing or expired, `authenticate` uses `refreshToken` to issue a new `token` cookie on the response. No `POST /auth/refresh` endpoint.
+- Swagger v1.11.0: `bearerAuth` → `cookieAuth`, tokens removed from the login body, `/auth/refresh` removed.
+- Answers the open question "cookies or response body".
+- Trade-off: needs CSRF protection (`sameSite`), and would need rethinking if a mobile app is ever added.
+- Why: the app is web only; frontend JavaScript can't read httpOnly cookies, so an XSS bug can't steal them, and the browser sends them automatically.
+
+## 2026-12-14 · Every protected request loads the user from the DB
+- The JWT holds only `userId` (no role). `authenticate` verifies it, then loads `{ userId, role, archivedAt }` by primary key.
+- Not found or archived → 401.
+- Why: deactivation, role changes and account deletion take effect right away, including for users who still hold a valid 7-day `refreshToken`. Cost: one indexed query per request; add a cache only if it's ever measured as slow.
+
+## 2026-12-14 · `mustChangePassword` is for cleaners only
+- `mustChangePassword = role === "cleaner" && passwordChangedAt === null`.
+- `register-owner` does not set `passwordChangedAt`; owners and admins always get `false`.
+- Swagger v1.11.0 updated to match.
+- Why: only cleaners get admin-issued temp passwords; checking the role says that directly, instead of faking a `passwordChangedAt` at owner signup.
 ---
 
 ## ❓ Open questions (decide, then move up as a decision)
 
 - [ ] Is anyone already building a frontend from the Swagger?
 - [ ] Test tool: Vitest or Jest? Tests in `tests/` folder or next to the code?
-- [ ] Login tokens: cookies (current code) or in the response body (current Swagger)?
 - [ ] Should admin see fewer user fields than the user sees about themselves? (go through `userSchema` field by field)
