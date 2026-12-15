@@ -11,6 +11,7 @@ export class AuthenticationService {
     private accessSecretKey = process.env.JWT_ACCESS_SECRET!,
     private refreshSecretKey = process.env.JWT_REFRESH_SECRET!,
     private tokenExpiration = 60 * 60, // 1 hour, in seconds
+    private refreshTokenExpiration = 7 * 24 * 60 * 60, // 7 days, in seconds
   ) {}
 
   generateToken(userId: string): string {
@@ -25,7 +26,7 @@ export class AuthenticationService {
     return jwt.sign(
       { userId },
       this.refreshSecretKey,
-      { expiresIn: 7 * 24 * 60 * 60 }, // 7 days, in seconds
+      { expiresIn: this.refreshTokenExpiration }, 
     );
   }
 
@@ -64,7 +65,7 @@ export class AuthenticationService {
     res.cookies.set('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      maxAge: 7 * 24 * 60 * 60, // 7 days, in seconds
+      maxAge: this.refreshTokenExpiration, // 7 days, in seconds
       path: '/', // ← add this
     });
   }
