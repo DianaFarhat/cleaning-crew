@@ -22,7 +22,7 @@ export function authenticate(handler: (req: AuthRequest) => Promise<NextResponse
     }
 
     // verify token
-    const payload = authService.verifyToken(token);
+    const payload = authService.verifyToken(token, "access");
 
     // add the payload to the request
     req.userId = payload.userId;

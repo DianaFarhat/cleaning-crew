@@ -8,14 +8,15 @@ import { ServiceException } from '@/util/exceptions/ServiceException';
 export class AuthenticationService {
  
   constructor(
-    private secretKey = process.env.JWT_SECRET!,
+    private accessSecretKey = process.env.JWT_ACCESS_SECRET!,
+    private refreshSecretKey = process.env.JWT_REFRESH_SECRET!,
     private tokenExpiration = 60 * 60, // 1 hour, in seconds
   ) {}
 
   generateToken(userId: string): string {
     return jwt.sign(
       { userId },
-      this.secretKey,
+      this.accessSecretKey,
       { expiresIn: this.tokenExpiration },
     );
   }
@@ -23,14 +24,19 @@ export class AuthenticationService {
   generateRefreshToken(userId: string): string {
     return jwt.sign(
       { userId },
-      this.secretKey,
+      this.refreshSecretKey,
       { expiresIn: 7 * 24 * 60 * 60 }, // 7 days, in seconds
     );
   }
 
-  verifyToken(token: string): TokenPayload {
+  verifyToken(token: string,   type: "access" | "refresh"): TokenPayload {
+     
+    const secret = type === "access"
+    ? this.accessSecretKey
+    : this.refreshSecretKey;
+
     try {
-      return jwt.verify(token, this.secretKey) as TokenPayload;
+      return jwt.verify(token, secret) as TokenPayload;
     } catch (error) {
       console.log('Token verification error:', error);
       if (error instanceof jwt.TokenExpiredError) {
@@ -42,6 +48,8 @@ export class AuthenticationService {
       throw new ServiceException('Token verification failed');
     }
   }
+
+  
 
   setTokenIntoCookie(res: NextResponse, token: string): void {
     res.cookies.set('token', token, {
@@ -70,7 +78,7 @@ export class AuthenticationService {
   }
 
   refreshToken(refreshToken: string) {
-    const payload= this.verifyToken(refreshToken);
+    const payload= this.verifyToken(refreshToken, "refresh");
     if (!payload){
       throw new InvalidTokenException();
     }
