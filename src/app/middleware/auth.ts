@@ -32,7 +32,7 @@ export function authenticate(handler: (req: AuthRequest) => Promise<NextResponse
 
     // if we refreshed, attach the new cookie to the response
     if (newToken) {
-      authService.setTokenIntoCookie(res, newToken);
+      authService.setTokenIntoCookie(res, newToken, 'access');
     }
 
     return res;
