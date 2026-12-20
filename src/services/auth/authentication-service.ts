@@ -94,10 +94,6 @@ export class AuthenticationService {
   refreshToken(refreshToken: string): string {
     const payload = this.verifyToken(refreshToken, "refresh");
 
-    if (!payload) {
-      throw new InvalidTokenException();
-    }
-
     return this.generateToken(payload.userId, "access");
   }
 

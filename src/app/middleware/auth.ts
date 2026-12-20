@@ -1,36 +1,48 @@
-// src/middleware/auth.ts
 import { NextResponse } from 'next/server';
-import { AuthRequest } from '@/types/token';
+import { AuthRequest, TokenPayload } from '@/types/token';
 import { authService } from '@/services/auth/authentication-service';
-import { AuthenticationFailedException } from '@/util/exceptions/http/AuthenticationException';
-
-
+import {
+  AuthenticationFailedException,
+  TokenExpiredException,
+} from '@/util/exceptions/http/AuthenticationException';
 
 export function authenticate(handler: (req: AuthRequest) => Promise<NextResponse>) {
   return async (req: AuthRequest) => {
-    let token = req.cookies.get('token')?.value;
+    const token = req.cookies.get('token')?.value;
     const refreshToken = req.cookies.get('refreshToken')?.value;
-    let newToken: string | undefined;
 
-    // if no token, try the refresh token
-    if (!token) {
+    let newToken: string | undefined;
+    let payload: TokenPayload | undefined;
+
+    // Verify the access token if it exists
+    if (token) {
+      try {
+        payload = authService.verifyToken(token, 'access');
+      } catch (error) {
+        // Only allow expired tokens to proceed to refresh
+        if (!(error instanceof TokenExpiredException)) {
+          throw error;
+        }
+      }
+    }
+
+    // If the access token is missing or expired, try refreshing
+    if (!payload) {
       if (!refreshToken) {
         throw new AuthenticationFailedException();
       }
+
       newToken = authService.refreshToken(refreshToken);
-      token = newToken;
+      payload = authService.verifyToken(newToken, 'access');
     }
 
-    // verify token
-    const payload = authService.verifyToken(token, "access");
-
-    // add the payload to the request
+    // Add the user ID to the request
     req.userId = payload.userId;
 
-    // call the route handler
+    // Call the route handler
     const res = await handler(req);
 
-    // if we refreshed, attach the new cookie to the response
+    // If we refreshed, attach the new cookie to the response
     if (newToken) {
       authService.setTokenIntoCookie(res, newToken, 'access');
     }
