@@ -1,34 +1,18 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
-
 import { registerOwnerInputSchema } from "@/types/user";
 import { OwnerRegistrationService } from "@/services/user/register-owner";
-
+import { parseBody } from "@/util/parse";
 import { withErrorHandler } from "@/util/withErrorHandler";
-import { BadRequestException } from "@/util/exceptions/http/BadRequestException";
 
 export const POST = withErrorHandler(async (req) => {
-  // 1. Read request body
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    throw new BadRequestException("Request body must be valid JSON");
-  }
+  // 1. Read and validate the request body
+  const input = await parseBody(req, registerOwnerInputSchema);
 
-  // 2. Validate with Zod (missing fields + formats, all in one)
-  const result = registerOwnerInputSchema.safeParse(body);
+  // 2. Register the owner
+  const user = await OwnerRegistrationService.registerOwner(input);
 
-  if (!result.success) {
-    throw new BadRequestException(
-      "Validation failed",
-      z.flattenError(result.error)
-    );
-  }
-
-  // 3. Call the service
-  const user = await OwnerRegistrationService.registerOwner(result.data);
-
-  // 4. Return the created user
+  // 3. Return the created user
   return NextResponse.json(user, { status: 201 });
+
+  
 });
