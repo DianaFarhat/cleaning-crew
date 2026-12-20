@@ -32,6 +32,13 @@ export const userIdParamsSchema = z.object({
   userId: z.uuid(),
 });
 
+// ── Login input ──
+
+export const loginInputSchema = z.object({
+  email: emailInputSchema,
+  password: z.string().min(1),
+});
+
 // ── Owner registration input ──
 
 export const registerOwnerInputSchema = z.object({
@@ -70,6 +77,8 @@ export type User = z.infer<typeof userSchema>;
 
 export type SafeUser = User;
 
+export type LoginInput = z.infer<typeof loginInputSchema>;
+
 export type RegisterOwnerInput = z.infer<typeof registerOwnerInputSchema>;
 
 export type CreateCleanerInput = z.infer<typeof createCleanerInputSchema>;
@@ -77,3 +86,4 @@ export type CreateCleanerInput = z.infer<typeof createCleanerInputSchema>;
 export type ChangeCleanerStatusInput = z.infer<typeof changeCleanerStatusInputSchema>;
 
 export type UpdateUserProfileInput = z.infer<typeof updateUserProfileInputSchema>;
+
