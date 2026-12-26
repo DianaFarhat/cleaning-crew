@@ -17,9 +17,11 @@ export async function parseParams<T extends z.ZodType>(
 
 export async function parseBody<T extends z.ZodType>(
   req: Request,
-  schema: T
+  schema: T,
+  getValidationMessage?: (body: unknown) => string
 ): Promise<z.infer<T>> {
   let body: unknown;
+
   try {
     body = await req.json();
   } catch {
@@ -27,11 +29,20 @@ export async function parseBody<T extends z.ZodType>(
   }
 
   const result = schema.safeParse(body);
+
   if (!result.success) {
-    throw new BadRequestException("Validation failed", z.flattenError(result.error));
+    // Allow the route to customize its validation response
+    if (getValidationMessage) {
+      const message = getValidationMessage(body);
+      throw new BadRequestException(message);
+    }
+
+    // Default validation response
+    throw new BadRequestException(
+      "Validation failed",
+      z.flattenError(result.error)
+    );
   }
 
   return result.data;
 }
-
-
