@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextRequest,NextResponse } from 'next/server';
 import { HttpException } from '@/util/exceptions/http/HttpException';
 
 export type RouteContext = { params: Promise<Record<string, string>> };
-type Handler = (req: Request, ctx: RouteContext) => Promise<Response>;
+type Handler = (req: NextRequest, ctx: RouteContext) => Promise<NextResponse>;
 
 export function withErrorHandler(handler: Handler): Handler {
   return async (req, ctx) => {

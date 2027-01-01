@@ -9,6 +9,14 @@ export class UserRepository {
     });
   }
 
+  // For authenticate: only what's needed to check access (null if no such user)
+  static async findAuthInfoById(userId: string) {
+    return prisma.user.findUnique({
+      where: { userId },
+      select: { userId: true, role: true, archivedAt: true },
+    });
+  }
+
   static async findByEmail(email: string) {
     return prisma.user.findUnique({
       where: { email },
