@@ -278,6 +278,14 @@
 - `register-owner` does not set `passwordChangedAt`; owners and admins always get `false`.
 - Swagger v1.11.0 updated to match.
 - Why: only cleaners get admin-issued temp passwords; checking the role says that directly, instead of faking a `passwordChangedAt` at owner signup.
+
+## 2027-01-02 · `authenticate` passes the user to the route as a third argument
+- Protected routes are written `withErrorHandler(authenticate(async (req, ctx, user) => …))`, with `AuthUser = { userId, role }`.
+- `req.userId` is no longer set.
+- Permission checks live in `middleware/authorize.ts` and are called at the top of the route: `requireSelf`, `requireSelfOrAdmin`, `requireAdmin` (403).
+- Split of jobs: the route checks who is asking; the service checks who is being changed (e.g. not a cleaner → 404).
+- Why: `user` is always there and typed; a field stuck on `req` could be missing.
+
 ---
 
 ## ❓ Open questions (decide, then move up as a decision)
