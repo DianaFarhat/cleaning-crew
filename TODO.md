@@ -48,7 +48,7 @@ Public on purpose: register, login, logout.
 - [x] Wire PATCH `/users/{userId}/status` → `requireAdmin`
 - [x] Wire GET `/users/{userId}` → `requireSelfOrAdmin`
 - [x] Wire POST `/users` → `requireAdmin`
-- [ ] `types/token.ts`: delete `AuthRequest` (its `userId` is no longer used) and use `NextRequest` in `middleware/auth.ts`
+- [x] `types/token.ts`: delete `AuthRequest` (its `userId` is no longer used) and use `NextRequest` in `middleware/auth.ts`
 - [ ] `npm run build` passes
 
 #### Test (Postman)

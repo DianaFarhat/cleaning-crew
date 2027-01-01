@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import { AuthRequest, TokenPayload } from '@/types/token';
+import { NextRequest, NextResponse } from 'next/server';
+import type { TokenPayload } from '@/types/token';
 import type { AuthUser } from '@/types/user';
 import { authService } from '@/services/auth/authentication-service';
 import { UserRepository } from '@/repository/user-repository';
@@ -10,10 +10,10 @@ import {
 } from '@/util/exceptions/http/AuthenticationException';
 
 // A route that needs to know who is signed in
-type AuthHandler = (req: AuthRequest, ctx: RouteContext, user: AuthUser) => Promise<NextResponse>;
+type AuthHandler = (req: NextRequest, ctx: RouteContext, user: AuthUser) => Promise<NextResponse>;
 
 export function authenticate(handler: AuthHandler) {
-  return async (req: AuthRequest, ctx: RouteContext) => {
+  return async (req: NextRequest, ctx: RouteContext) => {
     const token = req.cookies.get('token')?.value;
     const refreshToken = req.cookies.get('refreshToken')?.value;
 
