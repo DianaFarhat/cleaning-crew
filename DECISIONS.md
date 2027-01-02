@@ -292,10 +292,15 @@
 - Trade-off: hand-written SQL needs quotes around table names (`SELECT * FROM "User"`).
 - Why: Prisma handles the names for us, so renaming would mean a migration on every table with no change in how the app works.
 
+## 2027-01-02 · Jest for automated tests
+- Set up through `next/jest` (`jest.config.mjs`), run with `npm test`.
+- Test files sit next to the code they test (`authorize.test.ts` beside `authorize.ts`).
+- Pinned to 30.2.0: newer 30.x versions add 16 more moderate `npm audit` alerts. Try upgrading again when Jest fixes them.
+- Why: `next/jest` handles TypeScript, and it installs without changing other packages.
+
 ---
 
 ## ❓ Open questions (decide, then move up as a decision)
 
 - [ ] Is anyone already building a frontend from the Swagger?
-- [ ] Test tool: Vitest or Jest? Tests in `tests/` folder or next to the code?
 - [ ] Should admin see fewer user fields than the user sees about themselves? (go through `userSchema` field by field)

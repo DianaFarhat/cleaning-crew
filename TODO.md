@@ -2,7 +2,7 @@
 
 ## 🔨 Now: auth (branch `feat/route-protection`)
 
-**Next step** — Get PR #56 reviewed and merged. Then, one PR each: Prisma errors (section 3), then Vitest (section 4).
+**Next step** — Get PR #56 reviewed and merged. Meanwhile: Jest tests (section 4, branch `test/jest-setup`, built on top of #56). Then Prisma errors (section 3).
 
 ### Login and Register validation — 26 December 2026
 
@@ -142,8 +142,12 @@ Collection `Yalla Crew: route protection (feat/route-protection)`: 29 requests, 
 
 ### 4. Tests
 
-- [ ] Pick Jest or Vitest
-- [ ] First tests: `parseParams` / `parseBody` (valid input, invalid JSON, failing schema, custom message)
+- [x] Pick Jest or Vitest → Jest (see DECISIONS.md)
+- [x] Jest setup: `jest.config.mjs` + `npm test` (branch `test/jest-setup`)
+- [ ] `requireSelf` tests
+- [ ] `requireAdmin` + `requireSelfOrAdmin` tests
+- [ ] `authenticate` tests (no cookie, archived user → 401)
+- [ ] `parseParams` / `parseBody` (valid input, invalid JSON, failing schema, custom message)
 - [ ] Turn the Postman parity collection cases into automated tests
 - [ ] Turn the Postman login smoke test into automated tests
 
@@ -189,6 +193,7 @@ Collection `Yalla Crew: route protection (feat/route-protection)`: 29 requests, 
 - [ ] (Optional) `chore/remove-ai-skills`: untrack `.claude/skills/` and `.windsurf/` (tool-made links into `.agents/skills/`, they break when the project folder moves) and add them + `.agents/` to `.gitignore`
 - [ ] Delete stray `C:\Users\ccss\package-lock.json` (outside the repo, triggers a Next.js warning on build)
 - [ ] When upgrading to TypeScript 6: set tsconfig `"ignoreDeprecations"` back to `"6.0"` (see DECISIONS.md), or the build breaks
+- [ ] `npm audit fix` (no `--force`), in its own PR: fixes `js-yaml` + `semver`. The rest wait for Prisma and Jest releases
 
 ## ⏭️ Next endpoints
 
