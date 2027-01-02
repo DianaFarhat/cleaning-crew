@@ -2,7 +2,7 @@
 
 ## 🔨 Now: auth (branch `feat/route-protection`)
 
-**Next step** — Merge the route protection PR, then set up Vitest on a new branch.
+**Next step** — Get PR #56 reviewed and merged. Then, one PR each: Prisma errors (section 3), then Vitest (section 4).
 
 ### Login and Register validation — 26 December 2026
 
@@ -67,8 +67,9 @@ Collection `Yalla Crew: route protection (feat/route-protection)`: 29 requests, 
 
 #### Wrap up
 
-- [ ] DECISIONS.md + TODO.md updated
-- [ ] PR → `master`
+- [x] DECISIONS.md + TODO.md updated
+- [x] PR → `master` opened (#56)
+- [ ] Review + merge (#56)
 
 ## 🔐 Auth follow-ups (separate PRs, after this branch)
 #### Contract alignment (Swagger v1.11.0)
@@ -135,8 +136,9 @@ Collection `Yalla Crew: route protection (feat/route-protection)`: 29 requests, 
 
 ### 3. Prisma errors in `withErrorHandler`
 
-- [ ] P2025 → 404
-- [ ] P2002 → 409
+- [ ] P2025 (record not found) → 404
+- [ ] `UserRepository.updateUser`: only match users who aren't archived (`archivedAt: null`). Archiving keeps the row, so without this P2025 is never thrown for an archived user
+- [ ] P2002 (duplicate value) → 409 as a safety net (register and create cleaner already handle it)
 
 ### 4. Tests
 
