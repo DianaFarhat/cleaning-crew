@@ -1,8 +1,8 @@
 # TODO
 
-## 🔨 Now: auth (branch `feat/auth-checks`)
+## 🔨 Now: auth (branch `feat/route-protection`)
 
-**Next step** — Decide how `authenticate` passes the signed-in user to each PATCH handler.
+**Next step** — Get PR #56 reviewed and merged. Then, one PR each: Prisma errors (section 3), then Vitest (section 4).
 
 ### Login and Register validation — 26 December 2026
 
@@ -10,8 +10,17 @@
 - [x] Login passed 35/35 Postman checks, including successful login and the generic 401 response for unknown accounts, wrong passwords and archived accounts.
 - [x] Register passed 10/10 Postman checks for missing fields and malformed JSON.
 
-### 2. Authenticate + authorize the 2 PATCH routes
-Scope: PATCH `/users/{userId}` (self only) and PATCH `/users/{userId}/status` (admin only). Other `TODO(auth)` endpoints get their own branches.
+### 2. Authenticate + authorize the 4 `/users` routes
+Scope: every existing `/users` route (grew from 2 to 4, because GET and POST were wide open).
+
+| Route | Allowed | Helper |
+|---|---|---|
+| PATCH `/users/{userId}` | that user | `requireSelf` |
+| GET `/users/{userId}` | that user or an admin | `requireSelfOrAdmin` |
+| PATCH `/users/{userId}/status` | admin | `requireAdmin` |
+| POST `/users` | admin | `requireAdmin` |
+
+Public on purpose: register, login, logout.
 
 #### Setup
 
@@ -25,33 +34,42 @@ Scope: PATCH `/users/{userId}` (self only) and PATCH `/users/{userId}/status` (a
 - [x] Tokens travel in httpOnly cookies, refresh is automatic (Swagger v1.11.0)
 - [x] Every protected request loads the user from the DB (JWT holds only `userId`)
 - [x] `mustChangePassword` is for cleaners only (Swagger v1.11.0)
-- [ ] How `authenticate` hands the user to the route (proposed: `(req, ctx, user)` with `AuthUser = { userId, role }`)
+- [x] `authenticate` hands the user to the route as a third argument: `(req, ctx, user)` with `AuthUser = { userId, role }`
 
 #### Build
 
-- [ ] `authenticate`: pass `ctx` through to the route; `withErrorHandler` stays the outer wrapper (so 401s become JSON)
-- [ ] `UserRepository.findAuthInfoById(userId)` → selects only `{ userId, role, archivedAt }`
-- [ ] `authenticate`: user not found or archived → 401
-- [ ] `ForbiddenException` (403) in `util/exceptions/http/`
-- [ ] `middleware/authorize.ts`: `requireSelf(user, userId)` and `requireAdmin(user)` → 403
-- [ ] Wire PATCH `/users/{userId}` → `requireSelf`
-- [ ] Wire PATCH `/users/{userId}/status` → `requireAdmin`
-- [ ] `types/token.ts`: delete `AuthRequest` once nothing uses it
-- [ ] `npm run build` passes
+- [x] `authenticate`: pass `ctx` through to the route; `withErrorHandler` stays the outer wrapper (so 401s become JSON)
+- [x] `UserRepository.findAuthInfoById(userId)` → selects only `{ userId, role, archivedAt }`
+- [x] `authenticate`: user not found or archived → 401
+- [x] `ForbiddenException` (403) in `util/exceptions/http/`
+- [x] `middleware/authorize.ts`: `requireSelf`, `requireSelfOrAdmin` and `requireAdmin` → 403
+- [x] `withErrorHandler` takes `NextRequest` (`authenticate` reads cookies)
+- [x] Wire PATCH `/users/{userId}` → `requireSelf`
+- [x] Wire PATCH `/users/{userId}/status` → `requireAdmin`
+- [x] Wire GET `/users/{userId}` → `requireSelfOrAdmin`
+- [x] Wire POST `/users` → `requireAdmin`
+- [x] `types/token.ts`: delete `AuthRequest` (its `userId` is no longer used) and use `NextRequest` in `middleware/auth.ts`
+- [x] `npm run build` passes
 
 #### Test (Postman)
+Collection `Yalla Crew: route protection (feat/route-protection)`: 29 requests, 56/56 checks passed on a separate test database (same migrations + seed). The archived user checks were run separately.
 
-- [ ] No cookie → 401
-- [ ] Logged in as another user → 403 on PATCH `/users/{userId}`
-- [ ] Logged in as the same user → 200
-- [ ] Cleaner/owner on PATCH `/status` → 403; admin → 200
-- [ ] Archived user's old cookie → 401
-- [ ] Rerun the users parity collection + login smoke test (nothing else changed)
+- [x] Checked against the dev database too: all 4 routes as admin, owner, cleaner and not logged in
+- [x] No cookie → 401 on all 4 routes
+- [x] PATCH `/users/{userId}`: same user → 200; another user → 403; admin on someone else → 403
+- [x] GET `/users/{userId}`: same user → 200; admin → 200; another user → 403
+- [x] PATCH `/users/{userId}/status`: cleaner/owner → 403; admin → 200
+- [x] POST `/users`: cleaner/owner → 403; admin → 201
+- [x] Only the `refreshToken` cookie → 200 and a new `token` cookie
+- [x] Archived user's old cookie → 401
+- [ ] Users parity collection: log in first (it sends no cookie, so it now gets 401s), then rerun
+- [ ] Rerun the login smoke test
 
 #### Wrap up
 
-- [ ] DECISIONS.md + TODO.md updated
-- [ ] PR → `master`
+- [x] DECISIONS.md + TODO.md updated
+- [x] PR → `master` opened (#56)
+- [ ] Review + merge (#56)
 
 ## 🔐 Auth follow-ups (separate PRs, after this branch)
 #### Contract alignment (Swagger v1.11.0)
@@ -66,13 +84,13 @@ Scope: PATCH `/users/{userId}` (self only) and PATCH `/users/{userId}/status` (a
 #### Security
 
 - [ ] Cookies: set `sameSite` explicitly (CSRF protection)
-- [ ] `refreshToken`: its own secret, so it can't be used as an access token
+- [x] `refreshToken`: its own secret, so it can't be used as an access token
 - [ ] Later: `passwordChangedAt` invalidates tokens issued before it
 
 #### Small cleanups
 
-- [ ] `validate-user.ts`: `"archivedAt" in creds &&` is redundant (always selected), use `creds.archivedAt`
-- [ ] `validate-user.ts`: header comment says `services/user/`, file is in `services/auth/`
+- [x] `validate-user.ts`: `"archivedAt" in creds &&` is redundant (always selected), use `creds.archivedAt`
+- [x] `validate-user.ts`: header comment says `services/user/`, file is in `services/auth/`
 
 ## ✅ Done: PR #53 review fixes (one PR per fix)
 
@@ -118,8 +136,9 @@ Scope: PATCH `/users/{userId}` (self only) and PATCH `/users/{userId}/status` (a
 
 ### 3. Prisma errors in `withErrorHandler`
 
-- [ ] P2025 → 404
-- [ ] P2002 → 409
+- [ ] P2025 (record not found) → 404
+- [ ] `UserRepository.updateUser`: only match users who aren't archived (`archivedAt: null`). Archiving keeps the row, so without this P2025 is never thrown for an archived user
+- [ ] P2002 (duplicate value) → 409 as a safety net (register and create cleaner already handle it)
 
 ### 4. Tests
 
@@ -135,17 +154,17 @@ Scope: PATCH `/users/{userId}` (self only) and PATCH `/users/{userId}/status` (a
 ## 🧩 Leftovers from user-apis (merged in #53)
 
 - [x] `user-repository`: `findCredentialsByEmail` selects `archivedAt`, and `validateUser` rejects archived users (checked in code)
-- [ ] `change-cleaner-status`: use Prisma `CleanerStatus` enum instead of `"active" | "inactive"`
-- [ ] Remove `// CHECK` comment in `change-cleaner-status.ts`
-- [ ] (Optional) `Promise<SafeUser>` return type on `changeCleanerStatus` (readability only)
-- [ ] Check: does `update-user-profile.ts` reuse the repository's `updateUser`?
+- [x] `change-cleaner-status`: use Prisma `CleanerStatus` enum instead of `"active" | "inactive"`
+- [x] Remove `// CHECK` comment in `change-cleaner-status.ts`
+- [x] (Optional) `Promise<SafeUser>` return type on `changeCleanerStatus` (readability only)
+- [x] Check: does `update-user-profile.ts` reuse the repository's `updateUser`?
 
 ### Postman cases
 
 - [x] Covered by the parity collection (28 cases): real id, random UUID (404), `abc` (400), broken JSON, `{}`, `{ "role": "admin" }`, 101-char username, bad phone, non-URL image, bad/missing status
-- [ ] Still to run: archived user on GET and PATCH `/users/{userId}` (404)
+- [x] archived user on GET `/users/{userId}` as an admin (404)
 - [x] Archived login and wrong password both return 401 with the error `Invalid email or password`.
-- [ ] Still to run: PATCH `/users/{userId}/status` with an owner id (404) and the same status twice (200)
+- [x] PATCH `/users/{userId}/status` with an owner id (404) and the same status twice (200)
 
 ## 📦 Before every PR
 
@@ -159,8 +178,8 @@ Scope: PATCH `/users/{userId}` (self only) and PATCH `/users/{userId}/status` (a
 
 - [x] Use the same bcrypt cost for the dummy hash as for real passwords (`validate-user.ts`): both use 10
 - [ ] Use one bcrypt package (register uses `bcrypt`, `validate-user.ts` uses `bcryptjs`)
-- [ ] Remove email normalization in `validate-user.ts` if the login schema already does it
-- [ ] Delete old `services/user-service.ts`
+- [x] Remove email normalization in `validate-user.ts` if the login schema already does it
+- [x] Delete old `services/user-service.ts`
 - [ ] Later: rename `authentication-service.ts` to an action name
 - [ ] Later (optional): move `register-owner.ts` to `services/auth/`
 - [ ] Convert `CleanerCreationService` class to a plain `createCleaner` function (2026-11-07 decision: plain functions)
@@ -182,6 +201,7 @@ Scope: PATCH `/users/{userId}` (self only) and PATCH `/users/{userId}/status` (a
 ## 🚀 Before launch (must be done before real users)
 
 - [ ] Auth on every endpoint (search `TODO(auth)`)
+- [ ] GET `/users/{userId}`: owners can also view cleaners assigned to their sessions (needs sessions first)
 - [ ] Decide admin vs self view of a user (data minimization), then apply in `get-user.ts`
 - [ ] Email infrastructure (search `TODO(email-infra)`), remove dev temp-password log
 - [ ] Cleaner invite link replaces the temp password

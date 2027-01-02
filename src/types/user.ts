@@ -77,6 +77,8 @@ export type User = z.infer<typeof userSchema>;
 
 export type SafeUser = User;
 
+export type AuthUser = Pick<User, "userId" | "role">;
+
 export type LoginInput = z.infer<typeof loginInputSchema>;
 
 export type RegisterOwnerInput = z.infer<typeof registerOwnerInputSchema>;
