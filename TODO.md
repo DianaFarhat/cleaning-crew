@@ -2,7 +2,7 @@
 
 ## 🔨 Now: auth (branch `feat/route-protection`)
 
-**Next step** — Test the 4 protected routes in Postman with real logins (admin, owner, cleaner). Don't merge before they pass.
+**Next step** — Merge the route protection PR, then set up Vitest on a new branch.
 
 ### Login and Register validation — 26 December 2026
 
@@ -49,17 +49,19 @@ Public on purpose: register, login, logout.
 - [x] Wire GET `/users/{userId}` → `requireSelfOrAdmin`
 - [x] Wire POST `/users` → `requireAdmin`
 - [x] `types/token.ts`: delete `AuthRequest` (its `userId` is no longer used) and use `NextRequest` in `middleware/auth.ts`
-- [ ] `npm run build` passes
+- [x] `npm run build` passes
 
 #### Test (Postman)
+Collection `Yalla Crew: route protection (feat/route-protection)`: 29 requests, 56/56 checks passed on a separate test database (same migrations + seed). The archived user checks were run separately.
 
-- [ ] No cookie → 401 on all 4 routes
-- [ ] PATCH `/users/{userId}`: same user → 200; another user → 403; admin on someone else → 403
-- [ ] GET `/users/{userId}`: same user → 200; admin → 200; another user → 403
-- [ ] PATCH `/users/{userId}/status`: cleaner/owner → 403; admin → 200
-- [ ] POST `/users`: cleaner/owner → 403; admin → 201
-- [ ] Only the `refreshToken` cookie → 200 and a new `token` cookie
-- [ ] Archived user's old cookie → 401
+- [x] Checked against the dev database too: all 4 routes as admin, owner, cleaner and not logged in
+- [x] No cookie → 401 on all 4 routes
+- [x] PATCH `/users/{userId}`: same user → 200; another user → 403; admin on someone else → 403
+- [x] GET `/users/{userId}`: same user → 200; admin → 200; another user → 403
+- [x] PATCH `/users/{userId}/status`: cleaner/owner → 403; admin → 200
+- [x] POST `/users`: cleaner/owner → 403; admin → 201
+- [x] Only the `refreshToken` cookie → 200 and a new `token` cookie
+- [x] Archived user's old cookie → 401
 - [ ] Users parity collection: log in first (it sends no cookie, so it now gets 401s), then rerun
 - [ ] Rerun the login smoke test
 
@@ -158,9 +160,9 @@ Public on purpose: register, login, logout.
 ### Postman cases
 
 - [x] Covered by the parity collection (28 cases): real id, random UUID (404), `abc` (400), broken JSON, `{}`, `{ "role": "admin" }`, 101-char username, bad phone, non-URL image, bad/missing status
-- [ ] Still to run: archived user on GET `/users/{userId}` as an admin (404)
+- [x] archived user on GET `/users/{userId}` as an admin (404)
 - [x] Archived login and wrong password both return 401 with the error `Invalid email or password`.
-- [ ] Still to run: PATCH `/users/{userId}/status` with an owner id (404) and the same status twice (200)
+- [x] PATCH `/users/{userId}/status` with an owner id (404) and the same status twice (200)
 
 ## 📦 Before every PR
 
